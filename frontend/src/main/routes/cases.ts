@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Application } from 'express';
+import { Application, NextFunction } from 'express';
 
 export default function (app: Application): void {
 
@@ -8,8 +8,13 @@ export default function (app: Application): void {
         try {
             const responseCaseData = await axios.get('http://localhost:4000/get-example-case');
 
-            console.log(responseCaseData.data);
-                res.render('caseWrapper', { example: responseCaseData.data, taskData: [] });
+            const deletedTaskId = req.query.deletedTaskId as string | undefined;
+            if (deletedTaskId) {
+                res.render('caseWrapper', { example: responseCaseData.data, taskData: [], deleteMessage: `Task ${deletedTaskId} deleted successfully` });
+                return;
+            }
+
+            res.render('caseWrapper', { example: responseCaseData.data, taskData: [] });
         } catch (error) {
             console.error('Error making request:', error);
             res.render('caseWrapper', {});
@@ -30,7 +35,7 @@ export default function (app: Application): void {
     
 
     // Load an item by Id
-    app.get('/task/:id/open', async (req, res) => {
+    app.get('/task/:id/open', async (req, res, next: NextFunction) => {
         try {
             const id = req.params.id;
 
@@ -49,7 +54,10 @@ export default function (app: Application): void {
             });
         } catch (error) {
             console.error('Error loading task:', error);
-            res.status(500).send('Unable to load task');
+            if (axios.isAxiosError(error) && error.response?.status === 404) {
+                return res.status(404).render('error', { message: 'Task not found' });
+            }
+            next(error);
         }
     });
 

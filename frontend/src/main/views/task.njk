@@ -50,7 +50,11 @@
     should be checked. Some users may just be able to view tasks and edit the status.
   {% endcall %}
 
-  <form id='save-task-form' action='{% if isCreateNew %}/task/save{% else %}/task/save/{{ taskData.id }}{% endif %}' method='post'>
+  <form
+    id='save-task-form'
+    action='{% if isCreateNew %}/task/save{% else %}/task/save/{{ taskData.id }}{% endif %}'
+    method='post'
+  >
     {% call govukInsetText() %}
       {% if not isCreateNew %}
         Details for Task:
@@ -106,7 +110,7 @@
               class='govuk-button govuk-button--warning govuk-!-width-full'
               type='submit'
               formaction='/task/{{ taskData.id }}/delete'
-              formmethod='get'
+              formmethod='post'
             >Delete</button>
           </div>
         {% endif %}

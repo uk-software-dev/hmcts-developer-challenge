@@ -1,8 +1,9 @@
 package uk.gov.hmcts.reform.dev.controllers;
 
+import java.time.LocalDate;
 import java.util.List;
 
-import com.jayway.jsonpath.JsonPath;
+import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -10,14 +11,14 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.jayway.jsonpath.JsonPath;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -102,9 +103,7 @@ class TaskControllerIntegrationTest {
         int taskId = JsonPath.read(createResult.getResponse().getContentAsString(), "$.id");
 
         mockMvc.perform(patch("/patch-task/{id}/{newStatus}", taskId, "9999"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.statusCode").value("0001"))
-            .andExpect(jsonPath("$.status").value("Not started"));
+            .andExpect(status().isBadRequest());
 
         mockMvc.perform(delete("/delete-task/{id}", taskId))
             .andExpect(status().isNoContent());
@@ -122,19 +121,20 @@ class TaskControllerIntegrationTest {
     }
 
     private static String validTaskJson(int caseId, String title) {
+        LocalDate due = LocalDate.now().plusYears(1);
         return """
             {
-              "id": 0,
-              "caseId": %d,
-              "title": "%s",
-              "description": "Created over HTTP",
-              "statusCode": "0001",
-              "dueDate": "2026-12-01T00:00:00",
-              "dueDateDay": 1,
-              "dueDateMonth": 12,
-              "dueDateYear": 2026
+            "id": 0,
+            "caseId": %d,
+            "title": "%s",
+            "description": "Created over HTTP",
+            "statusCode": "0001",
+            "dueDate": "%sT00:00:00",
+            "dueDateDay": %d,
+            "dueDateMonth": %d,
+            "dueDateYear": %d
             }
-            """.formatted(caseId, title);
+            """.formatted(caseId, title, due, due.getDayOfMonth(), due.getMonthValue(), due.getYear());
     }
 
 }

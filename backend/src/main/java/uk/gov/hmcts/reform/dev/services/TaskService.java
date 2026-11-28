@@ -41,17 +41,31 @@ public class TaskService {
             );
         }
 
-        if (task.getDescription() == null || task.getDescription().isBlank()) {
-            throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Task description is required."
-            );
-        }
+        // if (task.getDescription() == null || task.getDescription().isBlank()) {
+        //     throw new ResponseStatusException(
+        //         HttpStatus.BAD_REQUEST,
+        //         "Task description is required."
+        //     );
+        // }
 
         if (task.getDueDate() == null) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
                 "Task due date is required."
+            );
+        }
+
+        if(task.getDueDate().toLocalDate().isBefore(java.time.LocalDate.now())) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Task due date must be in the future or today"
+            );
+        }
+
+        if (task.getStatusCode() == null || task.getStatusCode().isBlank()) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Task status is required."
             );
         }
 
@@ -64,7 +78,10 @@ public class TaskService {
         };
 
         if (statusDescription == null) {
-            throw new IllegalArgumentException("Task status code is invalid.");
+             throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Status is required and must be one of the valid options."
+            );
         }
 
         task.setStatus(statusDescription);
@@ -79,6 +96,13 @@ public class TaskService {
     public Task updateTask(int id, String newStatus) {
         Task objTask = getTaskById(1, id);
         
+        if (objTask == null) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "A valid Task ID is required."
+            );
+        }
+
         String strNewStatusDescription = switch (newStatus) {
             case "0001" -> "Not started";
             case "0002" -> "In progress";
@@ -88,7 +112,10 @@ public class TaskService {
         };
 
         if (strNewStatusDescription == null) {
-            return objTask;
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Status is required and must be one of the valid options."
+            );
         }
 
         objTask.setStatusCode(newStatus);

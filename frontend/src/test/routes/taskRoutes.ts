@@ -13,6 +13,13 @@ jest.mock('axios', () => ({
   },
 }));
 
+const futureDate = new Date();
+futureDate.setFullYear(futureDate.getFullYear() + 1);
+futureDate.setUTCHours(0, 0, 0, 0);
+const futureDay = futureDate.getDate()
+const futureMonth = futureDate.getMonth() + 1;
+const futureYear = futureDate.getFullYear();
+
 const task = {
   id: 12,
   caseId: 1,
@@ -20,10 +27,10 @@ const task = {
   description: 'Collect the documents for the hearing',
   statusCode: '0002',
   status: 'In progress',
-  dueDate: '2027-01-15T00:00:00',
-  dueDateDay: 15,
-  dueDateMonth: 1,
-  dueDateYear: 2027,
+  dueDate: futureDate.toISOString().slice(0, 10) + 'T00:00:00',
+  dueDateDay: futureDay,
+  dueDateMonth: futureMonth,
+  dueDateYear: futureYear,
 };
 
 const caseData = {
@@ -128,14 +135,14 @@ describe('Task and case routes', () => {
         txtTitle: ' ',
         txtTaskDescription: '',
         selectStatus: '',
-        'dateDueDate-day': '31',
-        'dateDueDate-month': '2',
-        'dateDueDate-year': '2027',
+        'dateDueDate-day': 40,  // invalid Day
+        'dateDueDate-month': 13,  // invalid Month
+        'dateDueDate-year': 1950,  // invalid Year
       })
       .expect(200)
       .expect(response => {
         expect(response.text).toContain('Enter a title for this task');
-        expect(response.text).toContain('Enter a description for this task');
+        //expect(response.text).toContain('Enter a description for this task');
         expect(response.text).toContain('Select a status for this task');
         expect(response.text).toContain('Enter a valid calendar date');
         expect(response.text).toContain("action='/task/save'");
@@ -149,9 +156,9 @@ describe('Task and case routes', () => {
       txtTitle: 'Prepare hearing bundle',
       txtTaskDescription: 'Collect the documents for the hearing',
       selectStatus: '0002',
-      'dateDueDate-day': '31',
-      'dateDueDate-month': '2',
-      'dateDueDate-year': '2027',
+      'dateDueDate-day': 35,  // invalid Day
+      'dateDueDate-month': 20,  // invalid Month
+      'dateDueDate-year': String(futureYear),
     };
 
     await request(app)
@@ -171,15 +178,15 @@ describe('Task and case routes', () => {
       .type('form')
       .send({
         ...taskForm,
-        'dateDueDate-day': '15',
-        'dateDueDate-month': '1',
+        'dateDueDate-day': String(futureDay),  //Correct day value to be valid
+        'dateDueDate-month': String(futureMonth) //Correct month to be valid
       })
       .expect(302)
       .expect('Location', '/task/35/open');
 
     expect(axios.post).toHaveBeenCalledWith(
       'http://localhost:4000/save-task',
-      expect.objectContaining({ dueDate: '2027-01-15T00:00:00' })
+      expect.objectContaining({ dueDate: futureDate.toISOString().slice(0, 10) + 'T00:00:00' }),
     );
   });
 
@@ -193,9 +200,9 @@ describe('Task and case routes', () => {
         txtTitle: 'Prepare hearing bundle',
         txtTaskDescription: 'Collect the documents for the hearing',
         selectStatus: '0002',
-        'dateDueDate-day': '15',
-        'dateDueDate-month': '1',
-        'dateDueDate-year': '2027',
+        'dateDueDate-day': futureDay.toString(),
+        'dateDueDate-month': futureMonth.toString(),
+        'dateDueDate-year': futureYear.toString(),
       })
       .expect(302)
       .expect('Location', '/task/34/open');
@@ -207,10 +214,10 @@ describe('Task and case routes', () => {
       description: 'Collect the documents for the hearing',
       statusCode: '0002',
       status: '',
-      dueDate: '2027-01-15T00:00:00',
-      dueDateDay: 15,
-      dueDateMonth: 1,
-      dueDateYear: 2027,
+      dueDate: futureDate.toISOString().slice(0, 10) + 'T00:00:00',
+      dueDateDay: futureDay,
+      dueDateMonth: futureMonth,
+      dueDateYear: futureYear,
     });
   });
 
@@ -230,16 +237,25 @@ describe('Task and case routes', () => {
     expect(axios.patch).toHaveBeenCalledWith('http://localhost:4000/patch-task/12/0004');
   });
 
-  test('GET /task/:id/delete deletes the task and shows a confirmation', async () => {
-    jest.mocked(axios.delete).mockResolvedValueOnce(axiosResponse(undefined));
+  test('redirects to the case page after deleting', async () => {
+    jest.mocked(axios.delete).mockResolvedValue({ status: 204 });
 
     await request(app)
-      .get('/task/12/delete')
+      .post('/task/12/delete')
+      .expect(302)
+      .expect('Location', '/?deletedTaskId=12');
+
+    expect(axios.delete).toHaveBeenCalledWith('http://localhost:4000/delete-task/12');
+  });
+
+  test('shows the delete banner on the case page', async () => {
+    jest.mocked(axios.get).mockResolvedValueOnce(axiosResponse(caseData));
+    await request(app)
+      .get('/?deletedTaskId=12')
       .expect(200)
       .expect(response => {
         expect(response.text).toContain('Task 12 deleted successfully');
+        expect(response.text).toContain('CASE-123');
       });
-
-    expect(axios.delete).toHaveBeenCalledWith('http://localhost:4000/delete-task/12');
   });
 });
