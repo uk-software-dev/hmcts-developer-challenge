@@ -1,4 +1,5 @@
 # HMCTS Dev Test Backend
+
 This will be the backend for the brand new HMCTS case management system. As a potential candidate we are leaving
 this in your hands. Please refer to the brief for the complete list of tasks! Complete as much as you can and be
 as creative as you want.
@@ -34,17 +35,22 @@ TEST_URL=http://localhost:4000 ./gradlew check -x checkstyleMain functional smok
 
 ## Task storage
 
-The application uses in-memory task storage by default. Set `TASK_REPOSITORY=sqlite` to persist tasks in SQLite.
-`TASK_SQLITE_PATH` optionally selects the SQLite database file; it defaults to `./data/tasks.db` relative to the
-backend working directory:
+SQLite task storage is enabled by default. `TASK_SQLITE_PATH` optionally selects the SQLite database file; it
+defaults to `./data/tasks.db` relative to the backend working directory:
 
 ```bash
 TASK_REPOSITORY=sqlite TASK_SQLITE_PATH=./data/tasks.db ./gradlew bootRun
 ```
 
-No separate database setup command is needed. When SQLite storage is selected, the application creates the database
-directory if necessary and creates the `tasks` table if it does not already exist. SQLite creates the database file
-when the application opens it.
+No separate database setup command is needed. The application creates the database directory if necessary and
+creates the `tasks` table if it does not already exist. SQLite creates the database file when the application opens
+it.
+
+To use temporary process-local storage instead:
+
+```bash
+TASK_REPOSITORY=memory ./gradlew bootRun
+```
 
 In-memory data is lost when the application stops. SQLite task data is stored in the selected database file and
 survives application restarts. The example case endpoint still returns fixed data; cases are not persisted.

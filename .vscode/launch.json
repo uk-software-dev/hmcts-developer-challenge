@@ -12,7 +12,7 @@
       "type": "node",
       "name": "Debug frontend",
       "request": "launch",
-      "runtimeExecutable": "yarn",
+      "runtimeExecutable": "/opt/homebrew/bin/yarn",
       "runtimeArgs": ["start:dev"],
       "cwd": "${workspaceFolder}/frontend",
       "autoAttachChildProcesses": true,
@@ -24,7 +24,7 @@
       "type": "node",
       "request": "launch",
       "cwd": "${workspaceFolder}/frontend",
-      "runtimeExecutable": "yarn",
+      "runtimeExecutable": "/opt/homebrew/bin/yarn",
       "runtimeArgs": ["test:routes"],
       "console": "integratedTerminal"
     },
@@ -33,7 +33,7 @@
       "type": "node",
       "request": "launch",
       "cwd": "${workspaceFolder}/frontend",
-      "runtimeExecutable": "yarn",
+      "runtimeExecutable": "/opt/homebrew/bin/yarn",
       "runtimeArgs": ["test:unit"],
       "console": "integratedTerminal"
     }

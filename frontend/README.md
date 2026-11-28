@@ -15,13 +15,15 @@ To begin with, you should be able to run this by running:
 
 You can change the structure however you like!
 
+Open `https://localhost:3100`. Set `PORT` to change the frontend port.
+
 ## Tests
 
 Run commands from the `frontend` directory:
 
 ```bash
-yarn test:unit
-yarn test:routes
+corepack yarn test:unit
+corepack yarn test:routes
 ```
 
 The unit tests use Jest. Route tests exercise the Express app and mock backend requests where needed. Current route
@@ -29,9 +31,10 @@ coverage includes the case home page, the blank task form at `GET /task`, task l
 validation, status updates, and deletion. Functional browser tests can be run with:
 
 ```bash
-yarn test:functional
+corepack yarn test:functional
 ```
 
-The functional tests use Playwright and expect the frontend development server to be running at
-`http://localhost:3100` (the default `TEST_URL`). Start it in another terminal with `yarn start:dev`, or set
-`TEST_URL` to the URL of an already-running frontend.
+The functional tests use Playwright and use `http://localhost:3100` by default (`TEST_URL` in
+`src/test/config.ts`). Start the development server in another terminal with `corepack yarn start:dev`, or set
+`TEST_URL` to the URL of an already-running frontend. When overriding it for the development server, use the
+HTTPS URL `https://localhost:3100`.

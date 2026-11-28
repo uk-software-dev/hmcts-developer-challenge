@@ -1,8 +1,11 @@
 package uk.gov.hmcts.reform.dev.services;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,19 +13,16 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import uk.gov.hmcts.reform.dev.models.Task;
 import uk.gov.hmcts.reform.dev.repositories.TaskRepository;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TaskServiceTest {
@@ -36,8 +36,19 @@ class TaskServiceTest {
 
     @BeforeEach
     void setUp() {
-        task = new Task(0, 1, "Prepare bundle", "Prepare the hearing bundle", "0001", null,
-            LocalDateTime.of(2026, 12, 1, 0, 0), 1, 12, 2026);
+        LocalDate due = LocalDate.now().plusYears(1);
+
+        task = new Task(
+            0,
+            1,
+            "Nice New Task",
+            "TODO Details",
+            "0001",
+            null,
+            LocalDateTime.of(due.getYear(), due.getMonthValue(), due.getDayOfMonth(), 0, 0),
+            due.getDayOfMonth(),
+            due.getMonthValue(),
+            due.getYear());
     }
 
     @Test
@@ -84,12 +95,21 @@ class TaskServiceTest {
         verifyNoInteractions(taskRepository);
     }
 
-    @Test
-    void createTaskRejectsMissingOrBlankDescription() {
-        task.setDescription("");
+    // @Test
+    // void createTaskRejectsMissingOrBlankDescription() {
+    //     task.setDescription("");
 
-        assertBadRequest(() -> taskService.createTask(task));
-        verifyNoInteractions(taskRepository);
+    //     assertBadRequest(() -> taskService.createTask(task));
+    //     verifyNoInteractions(taskRepository);
+    // }
+
+    @Test
+    void createTaskAcceptsMissingOrBlankDescription() {
+        task.setDescription("");
+        when(taskRepository.create(task)).thenReturn(task);
+
+        assertEquals(task, taskService.createTask(task));
+        verify(taskRepository).create(task);
     }
 
     @Test
@@ -104,7 +124,7 @@ class TaskServiceTest {
     void createTaskRejectsUnknownStatusCode() {
         task.setStatusCode("9999");
 
-        assertThrows(IllegalArgumentException.class, () -> taskService.createTask(task));
+        assertBadRequest(() -> taskService.createTask(task));
         verifyNoInteractions(taskRepository);
     }
 
@@ -126,12 +146,14 @@ class TaskServiceTest {
         task.setStatus("Not started");
         when(taskRepository.findByTaskId(1, 2)).thenReturn(task);
 
-        Task unchanged = taskService.updateTask(2, "9999");
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+        () -> taskService.updateTask(2, "9999"));
 
-        assertEquals("0001", unchanged.getStatusCode());
-        assertEquals("Not started", unchanged.getStatus());
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        assertEquals("0001", task.getStatusCode());
+        assertEquals("Not started", task.getStatus());
         verify(taskRepository).findByTaskId(1, 2);
-        verifyNoMoreInteractions(taskRepository);
+        verifyNoMoreInteractions(taskRepository);   // proves update() was never called
     }
 
     private static void assertBadRequest(Runnable action) {

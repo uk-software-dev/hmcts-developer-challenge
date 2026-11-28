@@ -29,7 +29,7 @@ spring:
 
 app:
   # Valid values: memory (default) or sqlite.
-  task-repository: ${TASK_REPOSITORY:memory}
+  task-repository: ${TASK_REPOSITORY:sqlite}
   sqlite:
     path: ${TASK_SQLITE_PATH:./data/tasks.db}
 

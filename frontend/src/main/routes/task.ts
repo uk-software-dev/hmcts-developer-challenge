@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Application } from 'express';
+import { Application, NextFunction } from 'express';
 
 export default function (app: Application): void {
 
@@ -23,7 +23,7 @@ export default function (app: Application): void {
     });
 
     // Enable editing - when clicking the button rights/permission to edit should be checked on the server
-    app.post('/task/:id/editStatus/:isEditingStatus', async (req, res) => {
+    app.post('/task/:id/editStatus/:isEditingStatus', async (req, res, next: NextFunction) => {
         try {
             const id = req.params.id;
             const wasEditing = req.params.isEditingStatus === 'true';
@@ -42,9 +42,8 @@ export default function (app: Application): void {
                 isEditingStatus: !wasEditing
             });
         } catch (error) {
-            console.error('Error loading task:', error);
-            res.status(500).send('Unable to load task');
-            }
+            next(error)
+        }
     });
 
     // Save a new task record.  Perform some validation on the client for speed
@@ -85,10 +84,10 @@ export default function (app: Application): void {
                 objErrors.title = 'Enter a title for this task';
             }
 
-            if (!strTaskDescription) {
-                objErrors.errorsFound = true;
-                objErrors.description = 'Enter a description for this task';
-            }
+            // if (!strTaskDescription) {
+            //     objErrors.errorsFound = true;
+            //     objErrors.description = 'Enter a description for this task';
+            // }
 
             if (!['0001', '0002', '0003', '0004'].includes(strStatusCode)) {
                 objErrors.errorsFound = true;
@@ -152,7 +151,7 @@ export default function (app: Application): void {
     // Should ideally handle concurrent users editing the same record and notify the user if changes not saved
     // If saving multiple records (audit history in this case) a transaction should be used if possible
     // Also check the user has permission to alter this record on the server in case the id parameter has been altered  
-    app.post('/task/save/:id', async (req, res) => {
+    app.post('/task/save/:id', async (req, res, next: NextFunction) => {
         try {
             const id = req.params.id;
             const strNewStatusCode = req.body.selectStatus;
@@ -164,7 +163,7 @@ export default function (app: Application): void {
                 }
             });
 
-            if(objTask.data.statusCode === strNewStatusCode) {
+            if(objTask.data.statusCode === strNewStatusCode || strNewStatusCode === '') {
 
                 const objErrors = {
                     title: '',
@@ -177,7 +176,7 @@ export default function (app: Application): void {
                 res.render('task', {
                     taskData: objTask.data,
                     isEditingStatus: true,
-                    isCreateNew: true,
+                    isCreateNew: false,
                     validationErrors: objErrors
                 });     
                 return;           
@@ -195,25 +194,24 @@ export default function (app: Application): void {
             });
 
         } catch (error) {
-            console.error('Error making request:', error);
-            res.render('home', {});
+            next(error);
         }
     });
 
     // Delete the task by id
     // On the server right/permission should be checked to make sure this record can be deleted
     // Do not accept the pass id on good faith.  Valid this user can delete this task.
-    app.get('/task/:id/delete', async (req, res) => {
+    app.post('/task/:id/delete', async (req, res) => {
         try {
             const id = req.params.id;
 
+            // axios throws error on 
             await axios.delete(`http://localhost:4000/delete-task/${id}`);
 
-            //res.redirect('/');
-            res.render('caseWrapper', { deleteMessage: 'Task '+ id.toString() + ' deleted successfully' });
+            res.redirect('/?deletedTaskId=' + id);
         } catch (error) {
             console.error('Error deleting task:', error);
             res.status(500).send('Unable to delete task');
-        }
+        }        
     });
 }
