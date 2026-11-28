@@ -18,13 +18,13 @@ This is a task-management demonstration, not a complete case-management system:
 
 Here are some screenshots illustrating the use of the Gov Uk Design System (https://design-system.service.gov.uk)
 
-![alt text](image.png)
+![Case task list](image.png)
 
-![alt text](image-1.png)
+![Linked task grid](image-1.png)
 
-![alt text](image-2.png)
+![Deleted task confirmation](image-2.png)
 
-![alt text](image-3.png)
+![Create task form](image-3.png)
 
 ## Features
 
@@ -184,13 +184,3 @@ This is a task-management demonstration, not a complete case-management system:
 - Authentication and authorization are not implemented.
 - The UI and API do not implement audit history or concurrent-edit conflict handling.
 - No production database or deployment configuration is provided.
-
-## Screenshots
-
-![Case task list](image.png)
-
-![Linked task grid](image-1.png)
-
-![Deleted task confirmation](image-2.png)
-
-![Create task form](image-3.png)
