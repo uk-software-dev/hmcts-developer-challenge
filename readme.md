@@ -26,88 +26,171 @@ Here are some screenshots illustrating the use of the Gov Uk Design System (http
 
 ![alt text](image-3.png)
 
+## Features
+
+- View example case information and its tasks
+- Create tasks with a title, description, status, and due date
+- Open task details and change task status
+- Delete tasks
+- Filter status values and validate form input
+- Store tasks in SQLite or a temporary in-memory repository
+
+## Technology
+
+- **Backend:** Java 21, Spring Boot 4, SQLite, Gradle
+- **Frontend:** Node.js, Express 5, TypeScript, Nunjucks
+- **UI:** GOV.UK Frontend and Ministry of Justice Frontend
+- **Tests:** JUnit 5, Jest, Supertest, CodeceptJS/Playwright
+
 ## Prerequisites
 
 - Java 21
 - Node.js 18 or later
-- Yarn 4.16.0 (the frontend package manager)
+- Yarn 4.16.0
 
 ## Run locally
 
-Start the backend first. From the repository root:
+Start the backend from the repository root:
 
 ```sh
 cd backend
 ./gradlew bootRun
 ```
 
-The backend API runs at `http://localhost:4000`.
+The API is available at `http://localhost:4000`. The application also provides Swagger UI at
+`http://localhost:4000/swagger-ui/index.html`.
 
-In a second terminal, install and build the frontend, then start its development server:
-
-```sh
-cd frontend
-yarn install
-yarn build
-yarn start:dev
-```
-
-Open `https://localhost:3100`. The development server generates local SSL options when it starts; accept or trust the local certificate if your browser prompts you.
-
-## Tests and checks
-
-Run backend tests:
-
-```sh
-cd backend
-./gradlew test integration
-```
-
-Run frontend unit tests and route tests:
+In a second terminal, start the frontend:
 
 ```sh
 cd frontend
-yarn test:unit
-yarn test:routes
+corepack yarn install
+corepack yarn build
+corepack yarn start:dev
 ```
 
-These backend and frontend unit/route tests start their own test contexts or mock dependencies; you do not need to
-start the applications first. To run the frontend browser-functional tests, start the frontend development server
-in another terminal, then run `yarn test:functional` from `frontend`.
+Open `https://localhost:3100`. The development server uses a local HTTPS certificate; accept or trust the
+certificate if your browser prompts you.
 
-Backend functional and smoke tests also start the application. From `backend`, run:
+The frontend's default backend URL is `http://localhost:4000`.
+
+## API
+
+| Method   | Path                                | Purpose                        |
+| -------- | ----------------------------------- | ------------------------------ |
+| `GET`    | `/get-example-case`                 | Returns the fixed example case |
+| `GET`    | `/get-task-list?caseId=1`           | Lists tasks for a case         |
+| `GET`    | `/get-task-by-id?caseId=1&taskId=1` | Returns one task               |
+| `POST`   | `/save-task`                        | Creates a task                 |
+| `PATCH`  | `/patch-task/{id}/{statusCode}`     | Changes a task status          |
+| `DELETE` | `/delete-task/{id}`                 | Deletes a task                 |
+
+Supported status codes:
+
+| Code   | Description |
+| ------ | ----------- |
+| `0001` | Not started |
+| `0002` | In progress |
+| `0003` | On hold     |
+| `0004` | Complete    |
+
+Example create request:
 
 ```sh
-TEST_URL=http://localhost:4000 ./gradlew check -x checkstyleMain functional smoke
+curl -X POST http://localhost:4000/save-task \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "caseId": 1,
+    "title": "Review case documents",
+    "description": "Check the submitted evidence",
+    "statusCode": "0001",
+    "status": "",
+    "dueDate": "2026-12-01T00:00:00"
+  }'
 ```
 
-Port `4000` must be free. If it is in use, choose another port for both the application and test URL, for example
-`SERVER_PORT=4001 TEST_URL=http://localhost:4001`.
-
-Build and type-check the frontend:
-
-```sh
-cd frontend
-yarn build
-yarn tsc --noEmit
-```
-
-## Project structure
-
-- `backend/` - Spring Boot API and task model/repository
-- `frontend/` - Express routes, Nunjucks views, and frontend assets
+The backend accepts today or a future due date. It requires a case ID greater than zero, a title, and a supported
+status code.
 
 ## Task storage
 
-The backend uses in-memory task storage by default, so task changes are lost when the backend stops. To persist
-tasks with SQLite, set `TASK_REPOSITORY=sqlite`. The SQLite database file defaults to `./data/tasks.db`, relative
-to the backend working directory. Set `TASK_SQLITE_PATH` to choose another file:
+SQLite is the default repository. It creates `./data/tasks.db` relative to the backend working directory and
+prevents duplicate seed tasks by leaving existing task data unchanged:
 
 ```sh
 cd backend
 TASK_REPOSITORY=sqlite TASK_SQLITE_PATH=./data/tasks.db ./gradlew bootRun
 ```
 
-No separate database setup command is needed. When SQLite storage is selected, the backend creates the database
-directory if needed and creates the `tasks` table if it does not exist. SQLite task data survives backend
-restarts. Case data is still provided by a fixed example endpoint and is not persisted.
+For temporary, process-local storage:
+
+```sh
+cd backend
+TASK_REPOSITORY=memory ./gradlew bootRun
+```
+
+## Tests
+
+Backend unit and integration tests:
+
+```sh
+cd backend
+./gradlew test integration
+```
+
+Frontend unit and route tests:
+
+```sh
+cd frontend
+corepack yarn test:unit
+corepack yarn test:routes
+```
+
+For frontend browser tests, keep the frontend development server running, then run:
+
+```sh
+cd frontend
+corepack yarn test:functional
+```
+
+Backend functional and smoke tests require the backend to be running:
+
+```sh
+cd backend
+TEST_URL=http://localhost:4000 ./gradlew functional smoke
+```
+
+Build and type-check the frontend:
+
+```sh
+cd frontend
+corepack yarn build
+corepack yarn tsc --noEmit
+```
+
+## Project structure
+
+- `backend/` - Spring Boot API, repositories, models, and backend tests
+- `frontend/` - Express routes, Nunjucks views, assets, and frontend tests
+- `image*.png` - Screenshots of the demonstration interface
+
+## Scope and limitations
+
+This is a task-management demonstration, not a complete case-management system:
+
+- The example case is fixed and is not persisted or editable.
+- Tasks are associated with case ID `1`; selecting or managing other cases is not implemented.
+- Task titles do not need to be unique.
+- Authentication and authorization are not implemented.
+- The UI and API do not implement audit history or concurrent-edit conflict handling.
+- No production database or deployment configuration is provided.
+
+## Screenshots
+
+![Case task list](image.png)
+
+![Linked task grid](image-1.png)
+
+![Deleted task confirmation](image-2.png)
+
+![Create task form](image-3.png)
