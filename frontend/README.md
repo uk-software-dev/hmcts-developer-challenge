@@ -17,6 +17,14 @@ You can change the structure however you like!
 
 Open `https://localhost:3100`. Set `PORT` to change the frontend port.
 
+## Interface
+
+- The case page shows the fixed example case, linked tasks, and mocked case history.
+- **Load All Tasks** retrieves tasks for case ID `1`.
+- **Create New Task** creates a task with a title, description, status, due date, and due time.
+- **Open** displays task details. Existing tasks can have their status changed.
+- **Delete** removes a task and redirects to a success notification.
+
 ## Tests
 
 Run commands from the `frontend` directory:

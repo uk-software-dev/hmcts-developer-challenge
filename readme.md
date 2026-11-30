@@ -9,8 +9,8 @@ This is a task-management demonstration, not a complete case-management system:
 - Case details come from a fixed example endpoint and are not stored or editable.
 - Tasks are associated with the example case (case ID `1`); selecting or managing other cases is not implemented.
 - Task titles do not need to be unique, so a case can have multiple tasks with the same title.
-- A task requires a title, description, status and due date. The form accepts today or a future date and rejects dates before today.
-- A task can be created with any supported status, including **Complete**. Existing tasks, event completed ones, can also have their status changed.  If a real piece of work these requuirements would be confirmed with stake holders.
+- A task requires a title, description, status, due date and due time. The form rejects dates and times in the past.
+- A task can be created with any supported status, including **Complete**. Existing tasks can also have their status changed.  These requirements should be confirmed with stake holders.
 - Authentication and authorization are not implemented; access and permissions must be added before using this
   application with real case data.
 
@@ -18,11 +18,11 @@ This is a task-management demonstration, not a complete case-management system:
 
 Here are some screenshots illustrating the use of the Gov Uk Design System (https://design-system.service.gov.uk)
 
-![Case task list](image.png)
+![Case details](image.png)
 
-![Linked task grid](image-1.png)
+![Linked tasks](image-1.png)
 
-![Deleted task confirmation](image-2.png)
+![Successful deletion](image-2.png)
 
 ![Create task form](image-3.png)
 
@@ -30,9 +30,10 @@ Here are some screenshots illustrating the use of the Gov Uk Design System (http
 
 - View example case information and its tasks
 - Create tasks with a title, description, status, and due date
-- Open task details and change task status
+- Record due date and due time values
+- Open task details and change a task's status
 - Delete tasks
-- Filter status values and validate form input
+- Sort the task table and validate form input
 - Store tasks in SQLite or a temporary in-memory repository
 
 ## Technology
@@ -105,12 +106,12 @@ curl -X POST http://localhost:4000/save-task \
     "description": "Check the submitted evidence",
     "statusCode": "0001",
     "status": "",
-    "dueDate": "2026-12-01T00:00:00"
+    "dueDate": "2026-12-01T14:30:00"
   }'
 ```
 
-The backend accepts today or a future due date. It requires a case ID greater than zero, a title, and a supported
-status code.
+The backend accepts today or a future due date and time. It requires a case ID greater than zero, a title, and a
+supported status code.
 
 ## Task storage
 

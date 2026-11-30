@@ -1,4 +1,4 @@
-# HMCTS Dev Test Backend
+# HMCTS Developer Challenge Backend
 
 This will be the backend for the brand new HMCTS case management system. As a potential candidate we are leaving
 this in your hands. Please refer to the brief for the complete list of tasks! Complete as much as you can and be
@@ -9,6 +9,17 @@ can run the service in IntelliJ (or your IDE of choice) or however you normally 
 
 There is an example endpoint provided to retrieve an example of a case. You are free to add/remove fields as you
 wish.
+
+## Run locally
+
+From the `backend` directory:
+
+```bash
+./gradlew bootRun
+```
+
+The API is available at `http://localhost:4000`, and Swagger UI is at
+`http://localhost:4000/swagger-ui/index.html`.
 
 ## Backend tests
 
