@@ -45,10 +45,8 @@ class TaskServiceTest {
             "TODO Details",
             "0001",
             null,
-            LocalDateTime.of(due.getYear(), due.getMonthValue(), due.getDayOfMonth(), 0, 0),
-            due.getDayOfMonth(),
-            due.getMonthValue(),
-            due.getYear());
+            LocalDateTime.of(due.getYear(), due.getMonthValue(), due.getDayOfMonth(), 0, 0)
+        );
     }
 
     @Test

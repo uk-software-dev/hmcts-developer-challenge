@@ -81,10 +81,16 @@ describe('Task and case routes', () => {
     });
   });
 
-  test('GET /tasks/list returns 502 when the backend request fails', async () => {
+  test('GET /tasks/list returns 500 when the backend request fails', async () => {
     jest.mocked(axios.get).mockRejectedValueOnce(new Error('backend unavailable'));
 
-    await request(app).get('/tasks/list').expect(502, 'Unable to load tasks');
+    await request(app)
+      .get('/tasks/list')
+      .expect(500)
+      .expect(response => {
+        expect(response.text).toContain('Something went wrong');
+      });
+
     expect(axios.get).toHaveBeenCalledWith('http://localhost:4000/get-task-list', {
       params: { caseId: 1 },
     });
@@ -95,7 +101,7 @@ describe('Task and case routes', () => {
 
     await request(app).get('/get-tasks').expect(200).expect('Content-Type', /json/).expect([task]);
 
-    expect(axios.get).toHaveBeenCalledWith('http://localhost:4000/get-task-list');
+    expect(axios.get).toHaveBeenCalledWith('http://localhost:4000/get-task-list', { params: { caseId: 1 } });
   });
 
   test('GET /task/:id/open renders the requested task', async () => {
@@ -159,6 +165,8 @@ describe('Task and case routes', () => {
       'dateDueDate-day': 35,  // invalid Day
       'dateDueDate-month': 20,  // invalid Month
       'dateDueDate-year': String(futureYear),
+      'dateDueDate-hour': '00',
+      'dateDueDate-minute': '00',
     };
 
     await request(app)
@@ -203,6 +211,8 @@ describe('Task and case routes', () => {
         'dateDueDate-day': futureDay.toString(),
         'dateDueDate-month': futureMonth.toString(),
         'dateDueDate-year': futureYear.toString(),
+        'dateDueDate-hour': '00',
+        'dateDueDate-minute': '00',
       })
       .expect(302)
       .expect('Location', '/task/34/open');
@@ -213,11 +223,7 @@ describe('Task and case routes', () => {
       title: 'Prepare hearing bundle',
       description: 'Collect the documents for the hearing',
       statusCode: '0002',
-      status: '',
       dueDate: futureDate.toISOString().slice(0, 10) + 'T00:00:00',
-      dueDateDay: futureDay,
-      dueDateMonth: futureMonth,
-      dueDateYear: futureYear,
     });
   });
 

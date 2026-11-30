@@ -25,8 +25,7 @@ import uk.gov.hmcts.reform.dev.models.Task;
 @ConditionalOnProperty(name = "app.task-repository", havingValue = "sqlite")
 public class SqliteTaskRepository implements TaskRepository {
     private static final String TASK_COLUMNS =
-        "id, case_id, title, description, status_code, status, due_date, "
-            + "due_date_day, due_date_month, due_date_year";
+        "id, case_id, title, description, status_code, status, due_date";
 
     private final String jdbcUrl;
 
@@ -44,8 +43,24 @@ public class SqliteTaskRepository implements TaskRepository {
 
     @Override
     public Task create(Task task) {
-        String sql = "INSERT INTO tasks (case_id, title, description, status_code, status, due_date, "
-            + "due_date_day, due_date_month, due_date_year) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = """
+        INSERT INTO tasks (
+            case_id, 
+            title, 
+            description, 
+            status_code, 
+            status,
+            due_date
+        )
+        VALUES (
+            ?,  -- case_id
+            ?,  -- title
+            ?,  -- description
+            ?,  -- status_code
+            ?,  -- status
+            ?   -- due_date
+        )
+        """;
 
         try (Connection connection = openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -117,13 +132,23 @@ public class SqliteTaskRepository implements TaskRepository {
 
     @Override
     public Optional<Task> update(int id, Task updated) {
-        String sql = "UPDATE tasks SET case_id = ?, title = ?, description = ?, status_code = ?, status = ?, "
-            + "due_date = ?, due_date_day = ?, due_date_month = ?, due_date_year = ? WHERE id = ?";
+        String sql ="""
+            UPDATE 
+                tasks 
+            SET 
+                case_id = ?,
+                title = ?,
+                description = ?,
+                status_code = ?,
+                status = ?, 
+                due_date = ? 
+            WHERE id = ?
+                """;
 
         try (Connection connection = openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             setTaskFields(statement, updated, 1);
-            statement.setInt(10, id);
+            statement.setInt(7, id);  // Set the ID parameter for the WHERE clause
 
             if (statement.executeUpdate() == 0) {
                 return Optional.empty();
@@ -155,10 +180,7 @@ public class SqliteTaskRepository implements TaskRepository {
                 description TEXT,
                 status_code TEXT,
                 status TEXT,
-                due_date TEXT,
-                due_date_day INTEGER NOT NULL,
-                due_date_month INTEGER NOT NULL,
-                due_date_year INTEGER NOT NULL
+                due_date TEXT
             )
             """;
 
@@ -183,9 +205,6 @@ public class SqliteTaskRepository implements TaskRepository {
         } else {
             statement.setString(firstIndex + 5, task.getDueDate().toString());
         }
-        statement.setInt(firstIndex + 6, task.getDueDateDay());
-        statement.setInt(firstIndex + 7, task.getDueDateMonth());
-        statement.setInt(firstIndex + 8, task.getDueDateYear());
     }
 
     private static Task readTask(ResultSet resultSet) throws SQLException {
@@ -197,10 +216,7 @@ public class SqliteTaskRepository implements TaskRepository {
             resultSet.getString("description"),
             resultSet.getString("status_code"),
             resultSet.getString("status"),
-            dueDate == null ? null : LocalDateTime.parse(dueDate),
-            resultSet.getInt("due_date_day"),
-            resultSet.getInt("due_date_month"),
-            resultSet.getInt("due_date_year")
+            dueDate == null ? null : LocalDateTime.parse(dueDate)
         );
     }
 

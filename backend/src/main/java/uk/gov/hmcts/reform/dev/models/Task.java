@@ -21,15 +21,52 @@ public class Task {
     private String statusCode;
     private String status;
     private LocalDateTime dueDate;
-    private int dueDateDay;
-    private int dueDateMonth;
-    private int dueDateYear;
 
     public String getLocalDate() {
         if (dueDate == null) {
             return "";
         }
 
-        return dueDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        return dueDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy: HH:mm"));
+    }
+
+    public Integer getDueDateDay() {
+        if (dueDate == null) {
+            return null;
+        }
+
+        return dueDate.getDayOfMonth();   
+    }
+
+    public Integer getDueDateMonth() {
+        if (dueDate == null) {
+            return null;
+        }
+
+        return dueDate.getMonthValue();   
+    }
+
+    public Integer getDueDateYear() {
+        if (dueDate == null) {
+            return null;
+        }
+
+        return dueDate.getYear();   
+    }
+
+    public Integer getDueDateHour() {
+        if (dueDate == null) {
+            return null;
+        }
+
+        return dueDate.getHour();   
+    }
+
+    public Integer getDueDateMinute() {
+        if (dueDate == null) {
+            return null;
+        }
+
+        return dueDate.getMinute();   
     }
 }

@@ -24,7 +24,11 @@ export default function (app: Application): void {
     // Get All tasks and return the data
     app.get('/get-tasks', async (req, res) => {
         try {
-            const response = await axios.get('http://localhost:4000/get-task-list');
+            const response = await axios.get('http://localhost:4000/get-task-list',
+                {
+                    params: { caseId: 1 }                
+                }
+            );
             res.json(response.data);
         } catch (error) {
             console.error('Error getting tasks:', error);

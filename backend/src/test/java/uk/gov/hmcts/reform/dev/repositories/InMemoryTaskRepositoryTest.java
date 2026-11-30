@@ -2,15 +2,14 @@ package uk.gov.hmcts.reform.dev.repositories;
 
 import java.time.LocalDateTime;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import uk.gov.hmcts.reform.dev.models.Task;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import uk.gov.hmcts.reform.dev.models.Task;
 
 class InMemoryTaskRepositoryTest {
     private InMemoryTaskRepository repository;
@@ -54,6 +53,6 @@ class InMemoryTaskRepositoryTest {
 
     private static Task task(int caseId, String title) {
         return new Task(0, caseId, title, "Description", "0001", "Not started",
-            LocalDateTime.of(2026, 12, 1, 0, 0), 1, 12, 2026);
+            LocalDateTime.of(2026, 12, 1, 0, 0));
     }
 }

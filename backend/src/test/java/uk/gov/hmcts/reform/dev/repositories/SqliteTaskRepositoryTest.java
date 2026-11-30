@@ -5,17 +5,16 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
-import uk.gov.hmcts.reform.dev.models.Task;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import uk.gov.hmcts.reform.dev.models.Task;
 
 class SqliteTaskRepositoryTest {
     @TempDir
@@ -81,7 +80,7 @@ class SqliteTaskRepositoryTest {
 
     private static Task task(int caseId, String title) {
         return new Task(0, caseId, title, "Description", "0001", "Not started",
-            LocalDateTime.of(2026, 12, 1, 0, 0), 1, 12, 2026);
+            LocalDateTime.of(2026, 12, 1, 0, 0));
     }
 
     private static void assertTaskEquals(Task expected, Task actual) {

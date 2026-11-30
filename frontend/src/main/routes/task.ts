@@ -7,7 +7,7 @@ export default function (app: Application): void {
     // Case Id is hard coded here but would normally be accurate
     // On the server check the user has the rights/permissions to view these tasks
     // Both for this case and any sub categories (can't see completed tasks etc.)
-    app.get('/tasks/list', async (req, res) => {
+    app.get('/tasks/list', async (req, res, next: NextFunction) => {
         try {
             const response = await axios.get('http://localhost:4000/get-task-list', {
                 params: {
@@ -17,8 +17,7 @@ export default function (app: Application): void {
 
             res.render('cases/_taskList', { taskData: response.data });
         } catch (error) {
-            console.error('Error loading tasks:', error);
-            res.status(502).send('Unable to load tasks');
+            next(error);
         }
     });
 
@@ -42,14 +41,14 @@ export default function (app: Application): void {
                 isEditingStatus: !wasEditing
             });
         } catch (error) {
-            next(error)
+            next(error);
         }
     });
 
     // Save a new task record.  Perform some validation on the client for speed
     // Further validation should be performed on the server for anything sensitve (such as prices etc.) 
     // Plus check on the server user has rights/permission to create new tasks.
-    app.post('/task/save', async (req, res) => {
+    app.post('/task/save', async (req, res, next: NextFunction) => {
         try {
             const strTaskTitle = String(req.body.txtTitle ?? '').trim();
             const strTaskDescription = String(req.body.txtTaskDescription ?? '').trim();
@@ -57,12 +56,16 @@ export default function (app: Application): void {
             const strDueDateDay = String(req.body['dateDueDate-day'] ?? '');
             const strDueDateMonth = String(req.body['dateDueDate-month'] ?? '');
             const strDueDateYear = String(req.body['dateDueDate-year'] ?? '');
+            const strDueDateHour = String(req.body['dateDueDate-hour'] ?? '');
+            const strDueDateMinute = String(req.body['dateDueDate-minute'] ?? '');
+            
 
             const objErrors = {
                 title: '',
                 description: '',
                 status: '',
                 dueDate: '',
+                dueTime: '',
                 errorsFound: false
             };
 
@@ -76,7 +79,9 @@ export default function (app: Application): void {
                 dueDate: '',
                 dueDateDay: strDueDateDay,
                 dueDateMonth: strDueDateMonth,
-                dueDateYear: strDueDateYear
+                dueDateYear: strDueDateYear,
+                dueDateHour: strDueDateHour,
+                dueDateMinute: strDueDateMinute
             };
 
             if (!strTaskTitle) {
@@ -117,7 +122,38 @@ export default function (app: Application): void {
                     objErrors.errorsFound = true;
                     objErrors.dueDate = 'The due date must be in the future';
                 } else {
-                    objTask.dueDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}T00:00:00`;
+                    objTask.dueDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                }
+            }
+            if (!strDueDateHour || !strDueDateMinute) {
+                objErrors.errorsFound = true;
+                objErrors.dueTime = 'Enter a due time completing the hour and minute fields';
+            } else {
+                const hour = parseInt(strDueDateHour, 10);
+                const minute = parseInt(strDueDateMinute, 10);
+
+                if (!strDueDateHour.match(/^\d{1,2}$/)
+                    || !strDueDateMinute.match(/^\d{1,2}$/)
+                    || hour < 0 || hour > 23
+                    || minute < 0 || minute > 59) {
+                    objErrors.errorsFound = true;
+                    objErrors.dueTime = 'Enter a valid time in 24-hour format';
+                } else {
+                    objTask.dueDateHour = strDueDateHour;
+                    objTask.dueDateMinute = strDueDateMinute;
+                }
+            }
+
+            if (objErrors.dueDate === '' && objErrors.dueTime === '') {
+                // No errors with date parts so combine them into a single dueDate string for validation
+                const hour = parseInt(strDueDateHour, 10);
+                const minute = parseInt(strDueDateMinute, 10);
+                objTask.dueDate += `T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`;
+
+                if (objTask.dueDate && new Date(objTask.dueDate) < new Date()) {
+                    objErrors.errorsFound = true;
+                    objErrors.dueDate = 'The due date and time must be in the future';
+                    objErrors.dueTime = 'The due date and time must be in the future';
                 }
             }
 
@@ -131,19 +167,23 @@ export default function (app: Application): void {
                 return;
             }
 
+            // If no validation errors, send the task data to the backend to save
             const response = await axios.post('http://localhost:4000/save-task', {
-                ...objTask,
-                dueDateDay: Number(strDueDateDay),
-                dueDateMonth: Number(strDueDateMonth),
-                dueDateYear: Number(strDueDateYear)
-            });
+                    id: objTask.id,
+                    caseId: objTask.caseId,
+                    title: objTask.title,
+                    description: objTask.description,
+                    statusCode: objTask.statusCode,
+                    dueDate: objTask.dueDate
+                }                  
+            );
 
-            const objNewTask = response.data
+            const objNewTask = response.data;
             res.redirect(`/task/${objNewTask.id}/open`);
 
         } catch (error) {
             console.error('Error making request:', error);
-            res.status(502).send('Unable to save task');
+            next(error);
         }
     });
 
@@ -201,7 +241,7 @@ export default function (app: Application): void {
     // Delete the task by id
     // On the server right/permission should be checked to make sure this record can be deleted
     // Do not accept the pass id on good faith.  Valid this user can delete this task.
-    app.post('/task/:id/delete', async (req, res) => {
+    app.post('/task/:id/delete', async (req, res, next: NextFunction) => {
         try {
             const id = req.params.id;
 
@@ -210,8 +250,7 @@ export default function (app: Application): void {
 
             res.redirect('/?deletedTaskId=' + id);
         } catch (error) {
-            console.error('Error deleting task:', error);
-            res.status(500).send('Unable to delete task');
+            next(error);
         }        
     });
 }

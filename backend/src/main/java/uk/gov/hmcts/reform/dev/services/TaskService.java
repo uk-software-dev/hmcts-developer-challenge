@@ -55,10 +55,10 @@ public class TaskService {
             );
         }
 
-        if(task.getDueDate().toLocalDate().isBefore(java.time.LocalDate.now())) {
+        if(task.getDueDate().isBefore(java.time.LocalDateTime.now())) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
-                "Task due date must be in the future or today"
+                "Task due date must be in the future"
             );
         }
 

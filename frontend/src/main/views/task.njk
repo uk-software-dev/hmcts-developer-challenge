@@ -4,6 +4,7 @@
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/select/macro.njk" import govukSelect %}
 {% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
 
 {% extends "template.njk" %}
 {% block content %}
@@ -247,6 +248,54 @@
           attributes: {
             readonly: "readonly"
           }if not isCreateNew else{
+          }
+        }
+      ]
+    }) }}
+
+    {{ govukDateInput({
+      id: "dueTime",
+      namePrefix: "dateDueDate",
+      fieldset: {
+        legend: {
+          text: "Due time"
+        }
+      },
+      hint: {
+        text: "For example, 14:30"
+      },
+      errorMessage: {
+        text: validationErrors.dueTime
+      } if validationErrors.dueTime else null,
+      items: [
+        {
+          name: "hour",
+          label: "Hour",
+          classes: "govuk-input--width-2",
+          value: (
+            taskData.dueDateHour | string
+          ).padStart(
+            2,
+            "0"
+          ) if taskData.dueDateHour != null else "",
+          attributes: {
+            readonly: "readonly"
+          } if not isCreateNew else{
+          }
+        },
+        {
+          name: "minute",
+          label: "Minute",
+          classes: "govuk-input--width-2",
+          value: (
+            taskData.dueDateMinute | string
+          ).padStart(
+            2,
+            "0"
+          ) if taskData.dueDateMinute != null else "",
+          attributes: {
+            readonly: "readonly"
+          } if not isCreateNew else{
           }
         }
       ]
